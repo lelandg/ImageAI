@@ -27,6 +27,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
+from core.chameleon_llm.formats import lmstudio_response_format
 from core.llm_models import LLM_PROVIDERS, get_provider_prefix
 from core.model_registry import FALLBACK_PATH
 
@@ -485,7 +486,13 @@ def validate_params(
     # passthrough parameters ---------------------------------------------------
     if params.response_format is not None:
         if rules.supports_response_format:
-            out["response_format"] = params.response_format
+            fmt = params.response_format
+            if normalize_provider(provider) == "lmstudio":
+                # LM Studio rejects json_object (HTTP 400). Converted here
+                # because its route is a bare model id + api_base, which the
+                # adapter cannot tell apart from other compatible servers.
+                fmt = lmstudio_response_format(fmt)
+            out["response_format"] = fmt
         else:
             corral(f"response_format not supported by {model}; dropped")
     if params.timeout is not None:
