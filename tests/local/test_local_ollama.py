@@ -12,6 +12,9 @@ pytestmark = pytest.mark.local
 
 PREFIX = "ollama/"
 TIMEOUT = 120
+# Room for a reasoning model (gemma4, nemotron) to think before it answers:
+# with 40 tokens gemma4:12b spent them all reasoning and returned no text.
+REPLY_TOKENS = 512
 
 
 @pytest.fixture
@@ -36,7 +39,7 @@ def test_json_mode(server):
     r = _ask(server,
              [{"role": "user",
                "content": 'Reply with only this JSON object: {"ok": true}'}],
-             max_tokens=100, temperature=0,
+             max_tokens=REPLY_TOKENS, temperature=0,
              response_format={"type": "json_object"})
     parsed = LLMResponseParser.parse_json_response(
         r.choices[0].message.content, dict)
@@ -52,5 +55,7 @@ def test_image_input(server, red_png_data_url):
              [{"role": "user", "content": [
                  {"type": "text", "text": "What colour is this image? One word."},
                  {"type": "image_url", "image_url": {"url": red_png_data_url}}]}],
-             max_tokens=40, temperature=0)
-    assert r.choices[0].message.content.strip() != ""
+             max_tokens=REPLY_TOKENS, temperature=0)
+    assert r.choices[0].message.content.strip() != "", (
+        f"empty reply (finish_reason={r.choices[0].finish_reason!r}); 'length' "
+        "means the model used the whole token budget before it answered")

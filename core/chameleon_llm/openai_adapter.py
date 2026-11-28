@@ -9,6 +9,7 @@ import re
 import openai  # top-level on purpose: dispatch turns an ImportError here into MissingSDKError
 
 from .endpoint import display_url, warn_if_cleartext_key
+from .formats import lmstudio_response_format
 from .errors import (
     AuthError, BadRequestError, LLMError, RateLimitError, ServerError,
     TimeoutError_, wrap_sdk_error,
@@ -71,6 +72,14 @@ def _build_request(route: Route, messages: list[dict], params: dict,
     params = dict(params)
     top_k = params.pop("top_k", None)
     request.update(params)
+    if route.route == "lm_studio" and "response_format" in request:
+        # The app's own LM Studio path (bare model + api_base) is converted
+        # in core.llm_params; this covers callers of the lm_studio/ route.
+        fmt = request["response_format"]
+        request["response_format"] = lmstudio_response_format(fmt)
+        if request["response_format"] is not fmt:
+            logger.debug("chameleon_llm: sending response_format json_object to "
+                         "LM Studio as a json_schema that allows any object")
     if top_k is not None:
         if route.route == "ollama":
             # Ollama's OpenAI-compatible endpoint has no top_k field; in
