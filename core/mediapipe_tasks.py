@@ -18,7 +18,13 @@ from packaging.version import Version
 from core.paths import get_data_paths
 
 logger = logging.getLogger(__name__)
-MEDIAPIPE_SPEC = "mediapipe>=1.0.1,<2"
+# What the installers ask pip for. Keep in step with requirements-sprite-ml.txt
+# and requirements-security.txt, which Dependabot raises (test_ml_install checks).
+MEDIAPIPE_SPEC = "mediapipe>=1.2.3,<2"
+# What an existing install must satisfy to be used. Lower than the install
+# floor on purpose: a Dependabot floor bump must not disable a working 1.x
+# install (Tasks API from 1.0.1; legacy 0.x builds are refused).
+MEDIAPIPE_COMPATIBLE = ">=1.0.1,<2"
 # Official Google model downloads, pinned by digest. Model changes require review.
 _MODELS = {
     "selfie": (
@@ -41,7 +47,7 @@ _MAX_MODEL_BYTES = 64 * 1024 * 1024
 def mediapipe_available() -> bool:
     """Legacy installed builds must offer an upgrade, not appear ready to use."""
     try:
-        return Version(version("mediapipe")) in SpecifierSet(">=1.0.1,<2")
+        return Version(version("mediapipe")) in SpecifierSet(MEDIAPIPE_COMPATIBLE)
     except PackageNotFoundError:
         return False
 
@@ -49,7 +55,7 @@ def mediapipe_available() -> bool:
 def import_mediapipe() -> Any:
     """Load the optional Tasks runtime after the core platform guard."""
     import mediapipe
-    if Version(mediapipe.__version__) not in SpecifierSet(">=1.0.1,<2"):
+    if Version(mediapipe.__version__) not in SpecifierSet(MEDIAPIPE_COMPATIBLE):
         raise ImportError(f"Upgrade MediaPipe with {MEDIAPIPE_SPEC}")
     return mediapipe
 
