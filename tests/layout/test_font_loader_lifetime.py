@@ -8,7 +8,11 @@ the rest of the test run with it. Against that old code,
 loader exists; a loader that is shared but parented again would abort the
 pytest process outright, which is also a failed run.
 """
+import subprocess
+import sys
+import textwrap
 import threading
+from pathlib import Path
 
 import pytest
 
@@ -74,3 +78,32 @@ def test_inspector_destroyed_mid_load_does_not_abort(qapp, gated_fonts):
     gate.set()
     assert loader.wait(10_000)      # the thread finished on its own
     assert font_loader.cached_families() == ["Alpha", "Beta"]
+
+
+def test_exit_waits_past_the_warning_for_a_slow_load():
+    """Exiting while a load outlasts the warning wait must not abort.
+
+    Runs in a child process because it exercises interpreter exit. The load
+    (1.5 s) outlasts the warning wait (0.2 s); a deadline-bound wait would
+    leave the thread running at teardown and exit with 0xC0000409.
+    """
+    repo = Path(__file__).resolve().parents[2]
+    script = textwrap.dedent("""
+        import logging, sys, time
+        logging.basicConfig(level=logging.WARNING, stream=sys.stderr)
+        from PySide6.QtWidgets import QApplication
+        app = QApplication([])   # as in the app: Qt teardown runs at exit
+        from gui.layout import font_loader
+        font_loader._EXIT_WARN_MS = 200
+        def slow():
+            time.sleep(1.5)
+            return ["Alpha"]
+        font_loader._enumerate = slow
+        font_loader.shared_loader()
+        print("exiting", flush=True)
+    """)
+    proc = subprocess.run([sys.executable, "-c", script], cwd=repo,
+                          capture_output=True, text=True, timeout=60)
+    assert proc.returncode == 0, (proc.returncode, proc.stderr[-2000:])
+    assert "exiting" in proc.stdout
+    assert "still running at exit" in proc.stderr

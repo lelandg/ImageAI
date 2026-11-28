@@ -71,11 +71,22 @@ def shared_loader() -> FontLoader:
     return _LOADER
 
 
+# How long exit waits before it logs that it is still waiting.
+_EXIT_WARN_MS = 10_000
+
+
 def _wait_for_loader() -> None:
-    """At interpreter exit, let a running load finish before Qt tears down."""
+    """At interpreter exit, let a running load finish before Qt tears down.
+
+    The wait has no deadline: giving up would leave a running QThread for Qt
+    teardown to destroy, which aborts the process (the crash this module
+    exists to prevent). Enumeration only reads the font database, so it ends.
+    """
     if _LOADER is not None and _LOADER.isRunning():
-        if not _LOADER.wait(10_000):
-            logger.error("System font enumeration still running at exit")
+        if not _LOADER.wait(_EXIT_WARN_MS):
+            logger.warning("System font enumeration still running at exit; "
+                           "waiting for it to finish")
+            _LOADER.wait()
 
 
 atexit.register(_wait_for_loader)
