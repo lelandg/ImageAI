@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import List, Tuple
 
 from core.mediapipe_tasks import MEDIAPIPE_SPEC
-REMBG_SPEC = "rembg[cpu]>=2.0.86"                # older rembg pins Pillow<13 (39 advisories)
+REMBG_SPEC = "rembg[cpu]>=2.0.87"                # <2.0.86 pins Pillow<13 (39 advisories); matches requirements-sprite-ml.txt
 REMBG_PYTHON = ((3, 11), (3, 14))                # inclusive floor, exclusive ceiling
 # Transitive security floors, repeated from requirements-security.txt because
 # osv-scanner checks requirements-sprite-ml.txt on its own and ignores -c files.

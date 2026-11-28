@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.51.2] - 2026-11-28
+
+- Fixed: closing the Layout tab while system fonts were still loading could crash the app.
+- Fixed: the in-app Sprite ML installer now asks for the same MediaPipe and rembg versions as `requirements-sprite-ml.txt`.
+
 ## [0.51.1] - 2026-11-28
 
 - Fixed: JSON-mode requests to LM Studio (sprite action cards, video LLM sync) no longer fail with HTTP 400.

@@ -79,6 +79,8 @@ def test_caption_and_sfx_render(qapp):
                                  style=OverlayStyle(fill="#FFFFAA")))
     page.overlays.append(Overlay(id="sfx", kind="sfx", text="KRAK", anchor=(150.0, 60.0)))
     img = qt_renderer.render_page_to_image(page)
-    # caption box has its yellow fill
-    c = img.pixelColor(20, 20)
+    # caption box has its yellow fill. Sample the top-left padding, inside the
+    # border and before the first glyph: (20, 20) landed on the "M" of
+    # "Meanwhile..." with this machine's font metrics and read the text colour.
+    c = img.pixelColor(12, 12)
     assert c.red() > 200 and c.green() > 200 and c.blue() < 200
