@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.51.1] - 2026-11-28
+
+- Fixed: JSON-mode requests to LM Studio (sprite action cards, video LLM sync) no longer fail with HTTP 400.
+
 ## [0.51.0] - 2026-11-18
 
 - Chat and prompt features no longer depend on LiteLLM. They call OpenAI, Anthropic, Google Gemini, Ollama and LM Studio through a small built-in adapter.
