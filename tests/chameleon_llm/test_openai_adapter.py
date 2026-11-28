@@ -141,6 +141,34 @@ def test_top_k_dropped_with_warning_for_ollama(fake_openai, caplog, api_base):
     assert "'top_k'" in warnings[0] and "Ollama" in warnings[0]
 
 
+def test_lm_studio_json_object_sent_as_any_object_schema(fake_openai):
+    """LM Studio answers 400 "'response_format.type' must be 'json_schema' or
+    'text'" to json_object (seen live 2026-11-28, rb-0045), so the adapter
+    sends a schema that allows any object instead."""
+    call(LMSTUDIO, api_key=None, api_base="http://localhost:1234/v1",
+         params={"response_format": {"type": "json_object"}})
+    assert fake_openai.chat_calls[-1]["response_format"] == {
+        "type": "json_schema",
+        "json_schema": {"name": "json_object", "schema": {"type": "object"}}}
+
+
+@pytest.mark.parametrize("route,api_base", [
+    (OPENAI, None), (OLLAMA, None), (OPENAI, "http://proxy/v1")])
+def test_json_object_unchanged_off_lm_studio(fake_openai, route, api_base):
+    call(route, api_key=None if api_base or route is OLLAMA else "k",
+         api_base=api_base, params={"response_format": {"type": "json_object"}})
+    assert fake_openai.chat_calls[-1]["response_format"] == {"type": "json_object"}
+
+
+def test_lm_studio_other_response_formats_unchanged(fake_openai):
+    schema = {"type": "json_schema",
+              "json_schema": {"name": "x", "schema": {"type": "array"}}}
+    for fmt in (schema, {"type": "text"}):
+        call(LMSTUDIO, api_key=None, api_base="http://localhost:1234/v1",
+             params={"response_format": fmt})
+        assert fake_openai.chat_calls[-1]["response_format"] == fmt
+
+
 def test_ollama_without_top_k_logs_nothing(fake_openai, caplog):
     with caplog.at_level(logging.WARNING, logger="chameleon_llm"):
         call(OLLAMA, api_key=None, params={"temperature": 0.1})

@@ -71,6 +71,17 @@ def _build_request(route: Route, messages: list[dict], params: dict,
     params = dict(params)
     top_k = params.pop("top_k", None)
     request.update(params)
+    fmt = request.get("response_format")
+    if (route.route == "lm_studio" and isinstance(fmt, dict)
+            and fmt.get("type") == "json_object"):
+        # LM Studio rejects json_object with HTTP 400 ("'response_format.type'
+        # must be 'json_schema' or 'text'"); a schema allowing any object is
+        # its equivalent.
+        request["response_format"] = {
+            "type": "json_schema",
+            "json_schema": {"name": "json_object", "schema": {"type": "object"}}}
+        logger.debug("chameleon_llm: sending response_format json_object to "
+                     "LM Studio as a json_schema that allows any object")
     if top_k is not None:
         if route.route == "ollama":
             # Ollama's OpenAI-compatible endpoint has no top_k field; in
