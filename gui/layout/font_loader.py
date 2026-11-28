@@ -5,6 +5,7 @@ Layout tab pulls the family list off-thread via :class:`FontLoader` and caches
 it for the rest of the process. The payload is plain strings, so handing the
 result back to the GUI thread is safe.
 """
+import atexit
 import logging
 from typing import List, Optional
 
@@ -46,3 +47,35 @@ class FontLoader(QThread):
         if families:
             _CACHE = families
         self.loaded.emit(families)
+
+
+# The one running loader, held here and never parented to a widget. A QThread
+# parented to a widget is destroyed with it, and destroying a running QThread
+# is fatal in Qt: the process aborts (Windows 0xC0000409). That happened when
+# a ContentInspector was garbage-collected while fonts were still loading.
+_LOADER: Optional[FontLoader] = None
+
+
+def shared_loader() -> FontLoader:
+    """Return the process-wide loader, starting it if no load is in progress.
+
+    Connect to its ``loaded`` signal; Qt drops the connection when the
+    receiving widget is destroyed, so widgets may come and go mid-load. A
+    loader that finished without a result (empty list) is replaced, so a
+    later caller retries the enumeration.
+    """
+    global _LOADER
+    if _LOADER is None or (_LOADER.isFinished() and _CACHE is None):
+        _LOADER = FontLoader()
+        _LOADER.start()
+    return _LOADER
+
+
+def _wait_for_loader() -> None:
+    """At interpreter exit, let a running load finish before Qt tears down."""
+    if _LOADER is not None and _LOADER.isRunning():
+        if not _LOADER.wait(10_000):
+            logger.error("System font enumeration still running at exit")
+
+
+atexit.register(_wait_for_loader)
