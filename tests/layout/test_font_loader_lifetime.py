@@ -84,19 +84,30 @@ def test_exit_waits_past_the_warning_for_a_slow_load():
     """Exiting while a load outlasts the warning wait must not abort.
 
     Runs in a child process because it exercises interpreter exit. The load
-    (1.5 s) outlasts the warning wait (0.2 s); a deadline-bound wait would
-    leave the thread running at teardown and exit with 0xC0000409.
+    cannot finish until the exit warning has been logged (no timing
+    assumption), then runs 0.5 s more: a wait that gives up after the warning
+    would leave the thread running at teardown and exit with 0xC0000409.
     """
     repo = Path(__file__).resolve().parents[2]
     script = textwrap.dedent("""
-        import logging, sys, time
+        import logging, sys, threading, time
         logging.basicConfig(level=logging.WARNING, stream=sys.stderr)
         from PySide6.QtWidgets import QApplication
         app = QApplication([])   # as in the app: Qt teardown runs at exit
         from gui.layout import font_loader
         font_loader._EXIT_WARN_MS = 200
+        warned = threading.Event()
+
+        class ReleaseOnWarning(logging.Handler):
+            def emit(self, record):
+                if "still running at exit" in record.getMessage():
+                    warned.set()
+
+        logging.getLogger("imageai.layout.fonts").addHandler(ReleaseOnWarning())
+
         def slow():
-            time.sleep(1.5)
+            warned.wait(30)      # bounded, so a broken run cannot hang
+            time.sleep(0.5)      # still running after the warning
             return ["Alpha"]
         font_loader._enumerate = slow
         font_loader.shared_loader()
