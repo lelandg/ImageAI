@@ -16,8 +16,8 @@ requests>=2.34.2  # For Stability AI REST API
 # Repeat these security floors here because Snyk SCM ignores constraint files.
 urllib3>=2.8.0
 multidict>=6.9.1
-filelock>=4.2.10
-certifi>=2026.10.23
+filelock>=4.3.0
+certifi>=2026.11.20
 anyio>=4.16.0
 fsspec>=2026.9.0
 markdown>=3.11.3  # For better help documentation rendering
