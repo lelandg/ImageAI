@@ -72,9 +72,10 @@ reviews:
     # Only matters while the dashboard has incremental reviews on: the default
     # (5) stops reviewing a PR after five reviewed commits, silently. 0 = never.
     #
-    # A head that was NOT reviewed (failed, skipped, rate limited): comment
-    # `@coderabbitai full review`. A plain `@coderabbitai review` covers only the
-    # commits since the last review.
+    # To ask for a review, comment `@coderabbitai review`: it covers the commits
+    # since the last one. Only when a review of the head FAILED or was cancelled
+    # use `@coderabbitai full review`, which reads every file again. After a rate
+    # limit, wait for the allowance, then `@coderabbitai review`.
     auto_pause_after_reviewed_commits: 0
 
     # `!` is a negative match. One label skips every AI reviewer: the same
