@@ -15,6 +15,9 @@ language: en-US
 # dashboard's values through; without it a missing key is `true`, not "ask the
 # dashboard". With automatic reviews off, ask for one with a comment on the PR:
 # `@coderabbitai review`. `@coderabbitai configuration` shows each value's source.
+# The dashboard also fills every other setting this file leaves out. A single
+# value set here wins over the dashboard; a list set here is combined with the
+# dashboard's list.
 inheritance: true
 
 reviews:
@@ -73,9 +76,9 @@ reviews:
     # (5) stops reviewing a PR after five reviewed commits, silently. 0 = never.
     #
     # To ask for a review, comment `@coderabbitai review`: it covers the commits
-    # since the last one. Only when a review of the head FAILED or was cancelled
-    # use `@coderabbitai full review`, which reads every file again. After a rate
-    # limit, wait for the allowance, then `@coderabbitai review`.
+    # since the last one. `@coderabbitai full review` reads every file again, so
+    # keep it for a head whose review failed or was cancelled, and for a draft or
+    # an ignored author. After a rate limit, wait, then `@coderabbitai review`.
     auto_pause_after_reviewed_commits: 0
 
     # `!` is a negative match. One label skips every AI reviewer: the same
