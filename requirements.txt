@@ -16,7 +16,7 @@ requests>=2.34.2  # For Stability AI REST API
 # Repeat these security floors here because Snyk SCM ignores constraint files.
 urllib3>=2.8.0
 multidict>=6.9.1
-filelock>=4.3.2
+filelock>=4.5.3
 certifi>=2026.11.20
 anyio>=4.16.0
 fsspec>=2026.9.0
@@ -72,7 +72,7 @@ fonttools>=4.69.1  # Font file creation (TTF/OTF) from vectorized glyphs
 # realesrgan>=0.3.0
 
 # --- Security floors (transitive; lowest release clearing each advisory) ---
-opentelemetry-api>=1.45.2
+opentelemetry-api>=1.46.1
 # httpx2 / httpcore2 are DIRECT requirements here, deliberately, and
 # `pip install -r` of this file DOES install them. That is the accepted cost of
 # the only placement that works -- it is not an oversight, so do not "move them
@@ -97,5 +97,5 @@ opentelemetry-api>=1.45.2
 # Plain httpx is a SEPARATE distribution (latest 0.28.1) with only 2
 # advisories, both fixed in 0.23.0, already satisfied by the 0.28.x release the
 # AI SDKs resolve to.
-httpx2>=2.16.2  # Transitive via the AI SDKs; 2.12.0 clears 10 advisories
-httpcore2>=2.16.2  # Transitive via httpx2; PYSEC-2026-3844, GHSA-7mj9-2mp8-4m2p
+httpx2>=2.18.1  # Transitive via the AI SDKs; 2.12.0 clears 10 advisories
+httpcore2>=2.18.1  # Transitive via httpx2; PYSEC-2026-3844, GHSA-7mj9-2mp8-4m2p
