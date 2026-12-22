@@ -20,7 +20,7 @@ from core.paths import get_data_paths
 logger = logging.getLogger(__name__)
 # What the installers ask pip for. Keep in step with requirements-sprite-ml.txt
 # and requirements-security.txt, which Dependabot raises (test_ml_install checks).
-MEDIAPIPE_SPEC = "mediapipe>=1.2.3,<2"
+MEDIAPIPE_SPEC = "mediapipe>=1.4.0,<2"
 # What an existing install must satisfy to be used. Lower than the install
 # floor on purpose: a Dependabot floor bump must not disable a working 1.x
 # install (Tasks API from 1.0.1; legacy 0.x builds are refused).
