@@ -14,7 +14,7 @@ Options:
     --test          Test mode: only process first 10 items from each category
     --limit N       Process only N items from each category (default: all)
     --provider      LLM provider to use (default: google, options: google, openai)
-    --model         Model to use (default: gemini/gemini-2.0-flash-exp for google;
+    --model         Model to use (default: the registry's current Gemini Flash for google;
                     a bare id gets the provider's route automatically)
 """
 
@@ -40,6 +40,7 @@ except ImportError:
 from core import chameleon_llm
 from core.prompt_data_loader import PromptDataLoader
 from core.config import ConfigManager
+from core.llm_models import resolve_model
 from core.llm_params import (build_completion_kwargs, infer_provider_from_model,
                              normalize_provider, strip_route_prefix)
 
@@ -118,18 +119,17 @@ class TagGenerator:
             auth_mode = self.config.get_auth_mode("google")
             if auth_mode == "gcloud":
                 # Use Vertex AI endpoint for gcloud auth (supports OAuth2 tokens)
-                # Use stable 1.5 Flash instead of experimental 2.0 to avoid quota issues
-                self.model = "vertex_ai/gemini-1.5-flash"
+                self.model = f"vertex_ai/{resolve_model('google', 'flash')}"
                 logger.info("Using Vertex AI endpoint (supports gcloud OAuth2 tokens)")
-                logger.info("Using gemini-1.5-flash (stable model with higher quotas)")
+                logger.info(f"Using {self.model}")
             else:
                 # Use Gemini API endpoint for API keys
-                self.model = "gemini/gemini-2.0-flash-exp"
+                self.model = f"gemini/{resolve_model('google', 'flash')}"
         elif provider == "openai":
             # Use gpt-5-chat-latest (best available GPT-5 model)
             self.model = "gpt-5-chat-latest"
         else:
-            self.model = "gemini/gemini-2.0-flash-exp"
+            self.model = f"gemini/{resolve_model('google', 'flash')}"
 
         # Get API key (handles both API key and gcloud auth)
         # _get_api_key will log detailed auth information

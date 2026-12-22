@@ -396,7 +396,7 @@ python main.py --lyrics-to-prompts song.txt \
 ```
 
 `--lyrics-model` accepts any model id the built-in `chameleon_llm` adapter understands (`gpt-4o`,
-`gemini/gemini-2.0-flash-exp`, `claude-sonnet-4-6`, …).
+`gemini/gemini-3.8-flash`, `claude-sonnet-4-6`, …).
 
 ---
 

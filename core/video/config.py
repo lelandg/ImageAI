@@ -61,7 +61,7 @@ class VideoConfig:
         "omni_settings": {
             # Gemini Omni video generation via the Interactions API.
             "models": {
-                "gemini-omni-flash-preview": {
+                "gemini-omni-1.2-flash": {
                     "fps": 24,
                     "resolution": "720p",
                     "duration_range": [3, 10],
