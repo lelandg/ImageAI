@@ -4,7 +4,7 @@ Reviewed: 2026-12-22. No Snyk exceptions are currently approved, and `.snyk` car
 
 The six exceptions that covered the proxy advisories of the former LLM wrapper library were removed on 2026-11-18, together with the dependency itself: ImageAI now reaches the provider SDKs through its own `core/chameleon_llm` package, and the old library is no longer installed. Earlier sections below are kept as a record of past reviews.
 
-This file covers every scanner exception, `osv-scanner` as well as Snyk. A policy-filtered passing scan is not a zero-advisory raw scan. Retain an unfiltered scan with --ignore-policy when reviewing applicability. Package vulnerability presence and application exploitability are distinct claims.
+This file covers every scanner exception, `osv-scanner` as well as Snyk. A policy-filtered passing scan is not a zero-advisory raw scan. Retain an unfiltered scan when reviewing applicability: `snyk test --ignore-policy` for Snyk, or `osv-scanner scan source --config <empty file>` for `osv-scanner`. Package vulnerability presence and application exploitability are distinct claims.
 
 ## December 22, 2026: Pillow ImageMath (osv-scanner)
 
