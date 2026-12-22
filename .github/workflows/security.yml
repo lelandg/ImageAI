@@ -177,7 +177,7 @@ jobs:
           grep " osv-scanner_linux_amd64$" osv-scanner_SHA256SUMS | sha256sum -c -
           sudo install -m 0755 osv-scanner_linux_amd64 /usr/local/bin/osv-scanner
           osv-scanner --version
-      - name: Use a trusted, empty osv-scanner configuration
+      - name: Write the trusted osv-scanner configuration
         run: |
           set -eu
           # osv-scanner loads an osv-scanner.toml found beside any scanned
@@ -185,10 +185,19 @@ jobs:
           # [[PackageOverrides]] ignore = true or [[IgnoredVulns]] and hide a
           # vulnerable dependency while the job still reports clean. Same rule
           # as the gitleaks job: suppressions are not accepted from a pull
-          # request. --config with this empty file, outside the checkout,
-          # replaces the per-directory lookup, so no osv-scanner.toml in the
-          # checkout is read. If you need a reviewed ignore, put it here.
-          : > "$RUNNER_TEMP/osv-scanner-trusted.toml"
+          # request. --config with this file, outside the checkout, replaces
+          # the per-directory lookup, so no osv-scanner.toml in the checkout
+          # is read. If you need a reviewed ignore, put it here.
+          #
+          # Every ignore names one advisory, carries an ignoreUntil about 30
+          # days out, and has its evidence in Docs/Snyk-Exceptions.md. The scan
+          # fails again on that date: re-trace before renewing.
+          cat > "$RUNNER_TEMP/osv-scanner-trusted.toml" <<'TOML'
+          [[IgnoredVulns]]
+          id = "GHSA-rr9w-vmjp-9cg9"
+          ignoreUntil = 2027-01-21
+          reason = "Pillow ImageMath crash, no fixed release; not reachable from ImageAI"
+          TOML
       # osv-scanner 2.7.0 does not read pyproject.toml. A Python project whose
       # dependencies live only there would get a green scan with zero Python
       # packages checked. So copy its declared dependencies into a requirements
@@ -261,7 +270,7 @@ jobs:
             --x-plugins lockfile --x-plugins sbom --x-plugins directory \
             --x-plugins github/actions || rc=$?
           case "$rc" in
-            0) echo "osv-scanner: no known vulnerabilities" ;;
+            0) echo "osv-scanner: no findings beyond the ignores in the trusted config (listed above if any applied)" ;;
             1)
               echo "::error title=osv-scanner::known vulnerabilities found"
               exit 1 ;;
