@@ -219,10 +219,11 @@ class ImageAnalysisWorker(QObject):
                 self.log_message.emit(f"Using Google Cloud project: {project}", "INFO")
 
                 # Create client in Vertex AI mode
+                from core.chameleon_llm.gemini_adapter import DEFAULT_VERTEX_LOCATION
                 client = genai.Client(
                     vertexai=True,
                     project=project,
-                    location="us-central1"
+                    location=DEFAULT_VERTEX_LOCATION
                 )
             else:
                 # Use API key authentication

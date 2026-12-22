@@ -343,7 +343,8 @@ class VideoConfig:
         Returns:
             Model configuration dictionary
         """
-        return self.get(f"veo_settings.models.{model}", {})
+        # Not a dotted get(): model IDs contain dots ("veo-3.1-...").
+        return self.get("veo_settings.models", {}).get(model, {})
 
     def get_omni_model_config(self, model: str) -> Dict[str, Any]:
         """
@@ -355,7 +356,7 @@ class VideoConfig:
         Returns:
             Model configuration dictionary
         """
-        return self.get(f"omni_settings.models.{model}", {})
+        return self.get("omni_settings.models", {}).get(model, {})
 
     def is_llm_provider_enabled(self, provider: str) -> bool:
         """

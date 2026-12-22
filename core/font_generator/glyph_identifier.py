@@ -227,10 +227,11 @@ class AIGlyphIdentifier:
                         project = result.stdout.strip()
 
                     if project:
+                        from core.chameleon_llm.gemini_adapter import DEFAULT_VERTEX_LOCATION
                         self._client = genai.Client(
                             vertexai=True,
                             project=project,
-                            location="us-central1"
+                            location=DEFAULT_VERTEX_LOCATION
                         )
                         self._auth_method = f"Cloud Auth (project: {project})"
                         logger.info(f"Initialized Gemini client with Cloud Auth (project: {project}, model: {self.model})")

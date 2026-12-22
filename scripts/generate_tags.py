@@ -273,7 +273,6 @@ class TagGenerator:
                     project_id = self.config.get_gcloud_project_id()
                     if project_id:
                         completion_params["vertex_project"] = project_id
-                        completion_params["vertex_location"] = "us-central1"  # Default location
                     else:
                         logger.warning("No Google Cloud project ID found. Set with: gcloud config set project PROJECT_ID")
 
