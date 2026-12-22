@@ -270,7 +270,7 @@ jobs:
             --x-plugins lockfile --x-plugins sbom --x-plugins directory \
             --x-plugins github/actions || rc=$?
           case "$rc" in
-            0) echo "osv-scanner: no known vulnerabilities" ;;
+            0) echo "osv-scanner: no findings beyond the ignores in the trusted config (listed above if any applied)" ;;
             1)
               echo "::error title=osv-scanner::known vulnerabilities found"
               exit 1 ;;

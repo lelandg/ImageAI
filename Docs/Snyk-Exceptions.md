@@ -4,7 +4,7 @@ Reviewed: 2026-12-22. No Snyk exceptions are currently approved, and `.snyk` car
 
 The six exceptions that covered the proxy advisories of the former LLM wrapper library were removed on 2026-11-18, together with the dependency itself: ImageAI now reaches the provider SDKs through its own `core/chameleon_llm` package, and the old library is no longer installed. Earlier sections below are kept as a record of past reviews.
 
-A policy-filtered passing scan is not a zero-advisory raw scan. Retain an unfiltered scan with --ignore-policy when reviewing applicability. Package vulnerability presence and application exploitability are distinct claims.
+This file covers every scanner exception, `osv-scanner` as well as Snyk. A policy-filtered passing scan is not a zero-advisory raw scan. Retain an unfiltered scan with --ignore-policy when reviewing applicability. Package vulnerability presence and application exploitability are distinct claims.
 
 ## December 22, 2026: Pillow ImageMath (osv-scanner)
 
@@ -21,8 +21,10 @@ A policy-filtered passing scan is not a zero-advisory raw scan. Retain an unfilt
 
 - No source file or manifest in this repository mentions `ImageMath`.
 - Within Pillow 13.0.0 itself, only `ImageMath.py` refers to the module, so opening or converting an image does not reach it.
-- psd-tools does use it, and ImageAI installs psd-tools as an optional Character Animator extra (`core/character_animator/installer.py`, `core/package_installer.py`), so it is not in the requirements files. The one use is `_remove_white_background` in `psd_tools/api/pil_io.py` (1.12.1), on 8-bit bands. Both operands of its division are converted with `float()` first, and the divisor is `max(a, 1)`, so it runs the floating-point operator with a divisor of at least 1. The integer operators in the advisory are never called. ImageAI does not reach even that: it imports `PSDImage` only to check that psd-tools is present, calls nothing on it, and writes the PSD bytes itself (`core/character_animator/psd_exporter.py`).
+- psd-tools does use it, and ImageAI installs psd-tools as an optional Character Animator extra (`core/character_animator/installer.py`, `core/package_installer.py`), so it is not in the requirements files. The one use is `_remove_white_background` in `psd_tools/api/pil_io.py` (1.12.1), on 8-bit bands. Both operands of its division are converted with `float()` first, and the divisor is `max(a, 1)`, so it runs the floating-point operator with a divisor of at least 1. The integer operators in the advisory are never called. ImageAI does not reach even that: it imports `PSDImage` only to check that psd-tools is present, calls nothing on it, and writes the PSD bytes itself (`core/character_animator/psd_exporter.py`). The installers accept psd-tools 1.9.0 and later; only 1.12.1 was traced, but the version does not matter while ImageAI calls nothing in the package.
 - No other package in the maintainer's environment refers to `ImageMath`. That environment has nearly all the optional stacks: local SD, MuseTalk (MMLab), Real-ESRGAN, sam2, controlnet-aux, mediapipe and Whisper. rembg is not installed there; a GitHub code search of its repository found no use.
+
+**Why this one is ignored** when the November 5 advisories below are not: it is in the base dependency, so it fails the `osv-scanner` job on every PR and would hide a new finding. It is crash-only and not reachable, and the maintainer approved it.
 
 **Clears when** Pillow publishes a fixed release. Raise the `pillow` floor to the lowest fixed version in `requirements.txt`, `requirements-security.txt` and `requirements-local-sd.txt`, and delete the ignore. The upstream fix is [python-pillow/Pillow#10641](https://github.com/python-pillow/Pillow/pull/10641).
 
