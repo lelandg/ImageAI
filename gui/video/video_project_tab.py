@@ -1421,7 +1421,7 @@ class VideoGenerationThread(QThread):
 
             omni_model = self.kwargs.get('omni_model') or ''
             logger.info("🎬 Gemini Omni Configuration:")
-            logger.info(f"   Model: {omni_model or 'gemini-omni-flash-preview (resolved)'}")
+            logger.info(f"   Model: {omni_model or '(registry default)'}")
             logger.info(f"   Task: {task}")
             logger.info(f"   Aspect Ratio: {omni_aspect}")
             logger.info(f"   Reference image: {reference_image}")

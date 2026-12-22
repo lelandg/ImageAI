@@ -16,6 +16,7 @@ from core.video.omni_client import (
     OmniClient,
     OmniGenerationConfig,
     OmniGenerationResult,
+    OmniModel,
 )
 
 
@@ -76,9 +77,9 @@ MP4_BYTES = b"\x00\x00\x00\x18ftypmp42fake-omni-video"
 
 def test_text_to_video_kwargs_match_documented_shape():
     cfg = OmniGenerationConfig(prompt="a marble rolling down a track",
-                               model="gemini-omni-flash-preview", aspect_ratio="16:9")
+                               model="gemini-omni-1.2-flash", aspect_ratio="16:9")
     kw = cfg.to_interaction_kwargs()
-    assert kw["model"] == "gemini-omni-flash-preview"
+    assert kw["model"] == "gemini-omni-1.2-flash"
     assert kw["input"] == "a marble rolling down a track"
     # Documented shape: response_format is a DICT {"type": "video", ...}; there
     # is no response_modalities key.
@@ -126,6 +127,13 @@ def test_previous_interaction_id_passthrough():
 def test_default_model_resolves_to_omni():
     cfg = OmniGenerationConfig(prompt="x")
     assert "omni" in cfg.model.lower()
+
+
+def test_shut_down_omni_model_from_saved_settings_is_replaced(caplog):
+    cfg = OmniGenerationConfig(prompt="x", model="gemini-omni-flash-preview")
+    assert cfg.model == OmniModel.default_id()
+    assert cfg.model != "gemini-omni-flash-preview"
+    assert "shut down" in caplog.text
 
 
 # --- generate_video_async: inline base64 delivery ---------------------------

@@ -18,7 +18,7 @@ def test_run_omni_returns_normalized_result(tmp_path):
     fake = MagicMock()
     fake.generate_video.return_value = MagicMock(
         success=True, video_path=out, interaction_id="int-1", error=None)
-    fake_cfg = MagicMock(aspect_ratio="16:9", model="gemini-omni-flash-preview")
+    fake_cfg = MagicMock(aspect_ratio="16:9", model="gemini-omni-1.2-flash")
     with patch("core.video.omni_client.OmniClient", return_value=fake), \
          patch("core.video.omni_client.OmniGenerationConfig", return_value=fake_cfg), \
          patch("cli.commands.video.resolve_api_key", return_value=("k", "config")):

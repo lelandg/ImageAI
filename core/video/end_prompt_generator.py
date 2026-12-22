@@ -73,7 +73,7 @@ Format: 1-2 sentences describing the end state."""
             return self._fallback_prompt(context)
 
         if not model:
-            model = resolve_model('gemini', 'flash', static_default='gemini-2.0-flash-exp')
+            model = resolve_model('gemini', 'flash', static_default='gemini-3.8-flash')
 
         # Build user prompt based on context
         if context.next_start_prompt:

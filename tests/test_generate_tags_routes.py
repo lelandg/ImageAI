@@ -133,4 +133,6 @@ def test_vertex_route_gets_project_and_no_key(tags_module, completion):
     assert kwargs["model"] == "vertex_ai/gemini-test-model"
     assert "api_key" not in kwargs
     assert kwargs["vertex_project"] == "test-project"
-    assert kwargs["vertex_location"] == "us-central1"
+    # Unset: the adapter then uses the global endpoint, the only one that
+    # serves current Gemini models.
+    assert "vertex_location" not in kwargs

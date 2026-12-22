@@ -155,7 +155,7 @@ class QuestionWorker(QObject):
                 from core.llm_models import resolve_model
                 from core.llm_params import build_completion_kwargs
 
-                model_name = self.llm_model or resolve_model('gemini', 'flash', static_default='gemini-2.0-flash-exp')
+                model_name = self.llm_model or resolve_model('gemini', 'flash', static_default='gemini-3.8-flash')
 
                 # The configured auth mode decides the route: "api-key" ->
                 # gemini/ with the stored key, "gcloud" -> vertex_ai/ with the

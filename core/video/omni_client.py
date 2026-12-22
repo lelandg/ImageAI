@@ -1,7 +1,7 @@
 """
 Google Gemini Omni client for AI video generation via the Interactions API.
 
-Gemini Omni (``gemini-omni-flash-preview``) is a fast, conversational
+Gemini Omni (``gemini-omni-1.2-flash``) is a fast, conversational
 video-generation model driven through Google's **Interactions API**
 (``client.interactions.create``), *not* the Veo ``generate_videos`` endpoint.
 It supports text-to-video, image-to-video, and stateful conversational editing
@@ -16,8 +16,8 @@ Implementation notes (verified against ``google-genai`` 2.9.0, the GeminiNextGen
 - The generated video is read from ``interaction.output_video`` (a ``VideoContent``
   with base64 ``data`` and/or a ``uri``); we keep a defensive fallback that walks
   ``interaction.steps`` for a video content item.
-- ``gemini-omni-flash-preview`` is resolved via ``resolve_model`` so the ID is not
-  hard-coded (AGENTS.md §8).
+- The model ID is resolved via ``resolve_model`` (registry family ``omni-flash``)
+  so it is not hard-coded (AGENTS.md §8).
 """
 
 import asyncio
@@ -40,6 +40,12 @@ except ImportError:
     GENAI_AVAILABLE = False
     genai = None
 
+
+logger = logging.getLogger(__name__)
+
+# Omni IDs Google has shut down. Saved projects and sprite settings can still
+# name one; requests for them fail, so they are sent to the current model.
+_RETIRED_OMNI_MODELS = {"gemini-omni-flash-preview"}  # shut down 2026-10-22
 
 # Terminal Interaction statuses (from google.genai interactions.Interaction).
 _TERMINAL_STATUSES = {"completed", "failed", "cancelled", "incomplete", "budget_exceeded"}
@@ -65,16 +71,16 @@ class OmniModel(Enum):
     """Available Gemini Omni models.
 
     The ID is resolved through the model registry at access time so it tracks
-    the published registry and is never hard-coded (AGENTS.md §8). The preview
-    string is the offline fallback.
+    the published registry and is never hard-coded (AGENTS.md §8). The enum
+    value is the last-resort default.
     """
 
-    OMNI_FLASH = "gemini-omni-flash-preview"
+    OMNI_FLASH = "gemini-omni-1.2-flash"
 
     @classmethod
     def default_id(cls) -> str:
         """Resolve the current Omni model ID (registry-first, static fallback)."""
-        return resolve_model("google", "omni", static_default=cls.OMNI_FLASH.value)
+        return resolve_model("google", "omni-flash", static_default=cls.OMNI_FLASH.value)
 
 
 @dataclass
@@ -95,6 +101,10 @@ class OmniGenerationConfig:
     def __post_init__(self):
         if not self.model:
             self.model = OmniModel.default_id()
+        elif self.model in _RETIRED_OMNI_MODELS:
+            current = OmniModel.default_id()
+            logger.warning(f"Omni model {self.model} has been shut down; using {current}")
+            self.model = current
 
         if self.reference_image is not None and not self.reference_images:
             self.reference_images = [Path(self.reference_image)]

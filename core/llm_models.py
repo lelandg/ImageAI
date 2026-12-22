@@ -121,13 +121,10 @@ LLM_PROVIDERS = {
     'anthropic': LLMProvider(
         id='anthropic',
         display_name='Anthropic',
-        # Current opus/fable/sonnet/haiku IDs come from the model registry; curated
-        # tail keeps older Claude generations available. Opus stays first so it
-        # remains the implicit default (see core/layout/designer.py models[0]).
-        models=_provider_models('anthropic', ['opus', 'fable', 'sonnet', 'haiku'], [
-            'claude-opus-4-20250514',        # Opus 4: previous-gen coding model
-            'claude-3-7-sonnet-20250219',    # Claude 3.7 Sonnet: extended thinking
-        ]),
+        # Current opus/fable/sonnet/haiku IDs come from the model registry. Opus
+        # stays first so it remains the implicit default (see
+        # core/layout/designer.py models[0]).
+        models=_provider_models('anthropic', ['opus', 'fable', 'sonnet', 'haiku'], []),
         enabled_by_default=True,
         requires_api_key=True,
         prefix='anthropic/'  # route prefix required for Anthropic models
@@ -142,8 +139,6 @@ LLM_PROVIDERS = {
             'gemini-2.5-pro',                  # Gemini 2.5 Pro (complex reasoning, 1M context)
             'gemini-2.5-flash',                # Gemini 2.5 Flash (price-performance, 1M context)
             'gemini-2.5-flash-lite',           # Gemini 2.5 Flash Lite (cost-efficient, 1M context)
-            'gemini-2.0-flash',                # Gemini 2.0 Flash (1M context, 8K output)
-            'gemini-2.0-flash-lite',           # Gemini 2.0 Flash Lite
         ]),
         enabled_by_default=True,
         requires_api_key=True,

@@ -1706,7 +1706,7 @@ class WorkspaceWidget(QWidget):
             from core.video.omni_client import OmniModel
             _omni_default_model = OmniModel.default_id()
         except Exception:
-            _omni_default_model = "gemini-omni-flash-preview"
+            _omni_default_model = "gemini-omni-1.2-flash"
         self.omni_model_combo = QComboBox()
         self.omni_model_combo.addItems([_omni_default_model])
         self.omni_model_combo.setCurrentIndex(0)
@@ -1715,7 +1715,7 @@ class WorkspaceWidget(QWidget):
         self.omni_model_combo.setSizeAdjustPolicy(QComboBox.AdjustToContents)
         self.omni_model_combo.setToolTip(
             "Gemini Omni model:\n"
-            "- gemini-omni-flash-preview: fast conversational video (720p, 24fps,\n"
+            f"- {_omni_default_model}: fast conversational video (720p, 24fps,\n"
             "  3-10s, with audio). Supports text-to-video, image-to-video, and\n"
             "  conversational editing via the Interactions API."
         )
@@ -6228,7 +6228,7 @@ class WorkspaceWidget(QWidget):
             'negative_prompt': self.negative_prompt.text(),
             'video_provider': self.video_provider_combo.currentText(),
             'veo_model': self.veo_model_combo.currentText(),
-            'omni_model': self.omni_model_combo.currentText() if hasattr(self, 'omni_model_combo') else 'gemini-omni-flash-preview',
+            'omni_model': self.omni_model_combo.currentText() if hasattr(self, 'omni_model_combo') else '',
             'omni_aspect_ratio': self.omni_aspect_combo.currentText() if hasattr(self, 'omni_aspect_combo') else '16:9',
             'ken_burns': self.ken_burns_check.isChecked(),
             'transitions': self.transitions_check.isChecked(),

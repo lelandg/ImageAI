@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.51.3] - 2026-12-22
+
+- Gemini Omni video works again: it now uses Omni 1.2 Flash instead of a preview model Google has shut down.
+- Updated the default Claude, GPT and Gemini models to the current versions.
+- Removed retired models from the model lists: Gemini 2.0 Flash and Flash-Lite, Claude Opus 4 and Claude 3.7 Sonnet.
+- Fixed Gemini image analysis and glyph identification for Google Cloud sign-in, which failed with current models.
+
 ## [0.51.2] - 2026-11-28
 
 - Fixed: closing the Layout tab while system fonts were still loading could crash the app.
