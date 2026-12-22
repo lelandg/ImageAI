@@ -112,6 +112,7 @@ class TagGenerator:
         self.config = ConfigManager()
 
         # Set default models by provider
+        google_flash = resolve_model('google', 'flash', static_default='gemini-3.8-flash')
         if model:
             self.model = route_model(provider, model, self.config.get_auth_mode("google"))
         elif provider == "google":
@@ -119,17 +120,17 @@ class TagGenerator:
             auth_mode = self.config.get_auth_mode("google")
             if auth_mode == "gcloud":
                 # Use Vertex AI endpoint for gcloud auth (supports OAuth2 tokens)
-                self.model = f"vertex_ai/{resolve_model('google', 'flash')}"
+                self.model = f"vertex_ai/{google_flash}"
                 logger.info("Using Vertex AI endpoint (supports gcloud OAuth2 tokens)")
                 logger.info(f"Using {self.model}")
             else:
                 # Use Gemini API endpoint for API keys
-                self.model = f"gemini/{resolve_model('google', 'flash')}"
+                self.model = f"gemini/{google_flash}"
         elif provider == "openai":
             # Use gpt-5-chat-latest (best available GPT-5 model)
             self.model = "gpt-5-chat-latest"
         else:
-            self.model = f"gemini/{resolve_model('google', 'flash')}"
+            self.model = f"gemini/{google_flash}"
 
         # Get API key (handles both API key and gcloud auth)
         # _get_api_key will log detailed auth information

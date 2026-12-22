@@ -42,6 +42,9 @@ def test_every_resolved_family_exists_in_the_snapshot():
 
 
 @pytest.mark.parametrize("provider", ["openai", "anthropic", "gemini"])
-def test_pickers_offer_only_models_the_provider_still_lists(provider):
+def test_pickers_offer_no_withdrawn_models(provider):
+    # all_ids keeps "carried_forward" models on purpose: they left the provider's
+    # list, but the registry could still retrieve them (or could not check), so
+    # they are not known to be retired. Retired ones are dropped from all_ids.
     listed = set(SNAPSHOT["all_ids"][provider])
     assert [m for m in LLM_PROVIDERS[provider].models if m not in listed] == []

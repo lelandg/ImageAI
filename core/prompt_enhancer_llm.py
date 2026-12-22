@@ -162,7 +162,7 @@ class PromptEnhancerLLM:
         # The provider may be a display name ("Anthropic", "Google", "LM Studio")
         provider_id = normalize_provider(provider)
         if provider_id == 'gemini':
-            model_id = model or resolve_model('google', 'flash', static_default='gemini-2.0-flash-exp')
+            model_id = model or resolve_model('google', 'flash', static_default='gemini-3.8-flash')
         elif provider_id == 'anthropic':
             model_id = model or resolve_model('anthropic', 'haiku', static_default='claude-3-haiku-20240307')
         else:
