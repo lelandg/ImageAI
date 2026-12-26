@@ -278,7 +278,7 @@
 ## 1. Requirements
 
 - Python 3.11 to 3.14 (the security floors have no supported release for 3.10)
-  - The in-app Real-ESRGAN upscaler installs PyTorch 2.4.1, which has no build for Python 3.13 or 3.14. Use Python 3.12 if you need it.
+  - The in-app installers for Real-ESRGAN upscaling, Whisper and MuseTalk use PyTorch 2.4.1, which has no build for Python 3.13 or 3.14. Use Python 3.12 if you need them.
 - Internet connection
 - Google account (for Gemini) or OpenAI account (for DALL·E)
 - Dependencies (auto-installed via requirements.txt):

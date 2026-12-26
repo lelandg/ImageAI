@@ -42,7 +42,7 @@ ImageAI runs on **Python 3.11 to 3.14**. Use **3.14** for a new install.
 ### Why 3.14?
 - It gets security updates for longer than 3.11, 3.12 or 3.13.  
 - All of ImageAI’s required packages install on it.  
-- **Exception:** the in‑app Real‑ESRGAN upscaler installs PyTorch 2.4.1, which has no build for Python 3.13 or 3.14. If you need it, install Python 3.12 instead.
+- **Exception:** the in‑app installers for Real‑ESRGAN upscaling, Whisper and MuseTalk use PyTorch 2.4.1, which has no build for Python 3.13 or 3.14. If you need any of them, install Python 3.12 instead.
 
 ### How to Install
 | System | Instructions |
