@@ -65,7 +65,8 @@ def _install_command(backends):
     if not _virtual_environment():
         raise ValueError("ML installation requires a virtual environment; run ImageAI with its .venv Python")
     if "rembg" in backends and not ml_install.python_supports_rembg():
-        raise ValueError("rembg requires Python 3.11-3.13; this interpreter is unsupported")
+        raise ValueError(f"rembg requires Python {ml_install.REMBG_PYTHON_RANGE}; "
+                         "this interpreter is unsupported")
     uv = shutil.which("uv")
     if uv is None:
         raise RuntimeError("The age-aware uv installer is unavailable. Install uv, then retry ml-install; "

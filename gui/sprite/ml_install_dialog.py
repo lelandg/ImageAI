@@ -1,9 +1,9 @@
 """Runtime install dialog for the sprite ML matting backends (mediapipe, rembg).
 
 Mirrors gui/install_dialog.py (Real-ESRGAN): PackageInstaller thread, status
-console in a persisted splitter, close blocked while pip runs. rembg needs
-Python 3.11-3.13 (design decision 4); the dialog drops it on other versions
-and says so.
+console in a persisted splitter, close blocked while pip runs. rembg needs a
+Python inside ml_install.REMBG_PYTHON (design decision 4); the dialog drops it
+on other versions and says so.
 """
 from __future__ import annotations
 
@@ -15,7 +15,8 @@ from PySide6.QtWidgets import (QDialog, QHBoxLayout, QLabel, QMessageBox, QProgr
                                QPushButton, QVBoxLayout, QWidget)
 
 from core.package_installer import PackageInstaller
-from core.sprite.ml_install import python_supports_rembg, sprite_ml_packages
+from core.sprite.ml_install import (REMBG_PYTHON_RANGE, python_supports_rembg,
+                                    sprite_ml_packages)
 from gui.common.dialog_conventions import (DialogCleanupMixin, bind_primary_action,
                                            persist_splitter, restore_splitter,
                                            set_default_button, standard_splitter)
@@ -79,7 +80,7 @@ class SpriteMLInstallDialog(DialogCleanupMixin, QDialog):
         info.setWordWrap(True)
         top_layout.addWidget(info)
 
-        self.gate_label = QLabel("rembg needs Python 3.11-3.13. This Python is outside that "
+        self.gate_label = QLabel(f"rembg needs Python {REMBG_PYTHON_RANGE}. This Python is outside that "
                                  "range, so only mediapipe will be installed.")
         self.gate_label.setWordWrap(True)
         self.gate_label.setStyleSheet("color: #cca700;")

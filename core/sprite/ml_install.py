@@ -14,14 +14,19 @@ from typing import List, Tuple
 
 from core.mediapipe_tasks import MEDIAPIPE_SPEC
 REMBG_SPEC = "rembg[cpu]>=2.0.88"                # <2.0.86 pins Pillow<13 (39 advisories); matches requirements-sprite-ml.txt
-REMBG_PYTHON = ((3, 11), (3, 14))                # inclusive floor, exclusive ceiling
+REMBG_PYTHON = ((3, 11), (3, 15))                # inclusive floor, exclusive ceiling (newest tested + 1)
+# "3.11-3.14", for messages. Derived, so no message can disagree with the gate.
+REMBG_PYTHON_RANGE = "{}.{}-{}.{}".format(*REMBG_PYTHON[0], REMBG_PYTHON[1][0], REMBG_PYTHON[1][1] - 1)
 # Transitive security floors, repeated from requirements-security.txt because
 # osv-scanner checks requirements-sprite-ml.txt on its own and ignores -c files.
 SECURITY_FLOOR_SPECS = ("certifi>=2026.11.20", "idna>=3.20")
 
 
 def python_supports_rembg() -> bool:
-    """rembg pins Python >=3.11,<3.14."""
+    """True when the running Python is inside REMBG_PYTHON.
+
+    rembg itself allows <4.0; the ceiling is the newest version ImageAI was tested on.
+    """
     version = tuple(sys.version_info[:2])
     return REMBG_PYTHON[0] <= version < REMBG_PYTHON[1]
 

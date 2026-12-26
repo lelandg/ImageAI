@@ -13,8 +13,21 @@ def test_python_supports_rembg_window(monkeypatch):
     assert ml_install.python_supports_rembg() is True
     monkeypatch.setattr(sys, "version_info", (3, 13, 2, "final", 0))
     assert ml_install.python_supports_rembg() is True
-    monkeypatch.setattr(sys, "version_info", (3, 14, 0, "final", 0))
+    monkeypatch.setattr(sys, "version_info", (3, 14, 7, "final", 0))
+    assert ml_install.python_supports_rembg() is True
+    monkeypatch.setattr(sys, "version_info", (3, 15, 0, "final", 0))
     assert ml_install.python_supports_rembg() is False
+
+
+def test_rembg_python_range_text_matches_the_gate():
+    """Messages show the last supported version, not the exclusive ceiling."""
+    assert ml_install.REMBG_PYTHON_RANGE == "3.11-3.14"
+
+
+def test_sprite_ml_packages_include_rembg_on_python_314(monkeypatch):
+    monkeypatch.setattr(sys, "version_info", (3, 14, 7, "final", 0))
+    packages, _ = ml_install.sprite_ml_packages()
+    assert ml_install.REMBG_SPEC in packages
 
 
 def test_sprite_ml_packages_on_supported_python(monkeypatch):

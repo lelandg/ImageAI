@@ -20,6 +20,7 @@ import numpy as np
 from PIL import Image
 
 from core.paths import get_data_paths
+from core.sprite.ml_install import REMBG_PYTHON_RANGE
 
 logger = logging.getLogger(__name__)
 
@@ -116,7 +117,7 @@ def _mediapipe_alpha(rgb: np.ndarray, refine_edges: bool) -> np.ndarray:
 
 def _rembg_alpha(image: Image.Image, model: str, refine_edges: bool) -> np.ndarray:
     if not _installed("rembg"):
-        raise _fail(f"rembg is not installed (needs Python 3.11-3.13). {INSTALL_HINT}")
+        raise _fail(f"rembg is not installed (needs Python {REMBG_PYTHON_RANGE}). {INSTALL_HINT}")
     if model not in REMBG_MODELS:
         raise _fail(f"Unknown rembg model {model!r}; choose one of {sorted(REMBG_MODELS)}.")
     info = REMBG_MODELS[model]

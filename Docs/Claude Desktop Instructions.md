@@ -6,7 +6,7 @@
 **ImageAI** is a sophisticated multi-provider AI image and video generation desktop application built with Python, PySide6, and multiple AI provider integrations. The project demonstrates advanced software architecture with provider abstraction, event-driven design, and comprehensive state management.
 
 **Version**: 0.10.5  
-**Primary Language**: Python 3.9-3.13  
+**Primary Language**: Python 3.11-3.14  
 **Tech Stack**: PySide6 (Qt), Google Gemini API, OpenAI API, Stability AI, Hugging Face Diffusers, FFmpeg, and the built-in `core/chameleon_llm` adapter (OpenAI, Anthropic and Google SDKs)  
 **Architecture Pattern**: Modular provider system with worker threads, event sourcing for video projects
 

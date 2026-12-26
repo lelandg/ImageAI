@@ -277,7 +277,8 @@
 
 ## 1. Requirements
 
-- Python 3.11 to 3.13 (the security floors have no supported release for 3.10)
+- Python 3.11 to 3.14 (the security floors have no supported release for 3.10)
+  - The in-app Real-ESRGAN upscaler installs PyTorch 2.4.1, which has no build for Python 3.13 or 3.14. Use Python 3.12 if you need it.
 - Internet connection
 - Google account (for Gemini) or OpenAI account (for DALL·E)
 - Dependencies (auto-installed via requirements.txt):
@@ -1345,7 +1346,7 @@ The image route builds the frames from an image model instead of a video model. 
 **Optional ML Backends**:
 - The **Install…** button in the Key / matte group installs `mediapipe` and `rembg` into the running Python environment.
 - `mediapipe` uses the Tasks API and downloads its verified selfie model (about 0.24 MB) on first use. Character Animator downloads pose and face models (about 33 MB combined) when first used. Models stay in the configured Models cache. Legacy MediaPipe installations are shown as unavailable until upgraded through **Install…**. `rembg` downloads its model (isnet-anime, 168 MB, MIT) on first use. See [MediaPipe Tasks migration](Docs/MediaPipe-Tasks.md).
-- `rembg` needs Python 3.11-3.13. The dialog drops it on any other version and says so.
+- `rembg` needs Python 3.11-3.14. The dialog drops it on any other version and says so.
 - Restart ImageAI after the install, so the new backends load.
 
 **Keyboard Shortcuts**:

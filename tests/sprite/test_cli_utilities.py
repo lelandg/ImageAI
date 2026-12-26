@@ -55,7 +55,7 @@ def test_install_refuses_unavailable_age_aware_installer(monkeypatch):
 def test_install_refuses_unsupported_rembg_python(monkeypatch):
     monkeypatch.setattr(utilities, "_virtual_environment", lambda: True)
     monkeypatch.setattr(utilities.ml_install, "python_supports_rembg", lambda: False)
-    with pytest.raises(ValueError, match="Python 3.11-3.13"):
+    with pytest.raises(ValueError, match="Python 3.11-3.14"):
         invoke("ml-install", {"backends": ["rembg"], "confirm": True})
 
 
