@@ -150,9 +150,7 @@ cd ImageAI</pre>
         </tbody>
       </table>
     </div>
-    <p>Verify:</p>
-<pre id="py-ver">python --version</pre>
-    <button class="copy-btn" onclick="copyToClipboard('py-ver')">Copy</button>
+    <p>Verify: run <code>py -3.14 --version</code> on Windows, <code>python3.14 --version</code> on macOS, or <code>python3 --version</code> on Linux. It should show Python&nbsp;3.14.x (on Linux, 3.11 or newer is fine).</p>
   </section>
 
   <section class="card" id="venv">
@@ -168,12 +166,15 @@ cd ImageAI</pre>
 <table>
 <thead><tr><th>Step</th><th>Command</th></tr></thead>
 <tbody>
-<tr><td>Create</td><td><code>python -m venv .venv</code></td></tr>
+<tr><td>Create (Windows)</td><td><code>py -3.14 -m venv .venv</code></td></tr>
+<tr><td>Create (macOS)</td><td><code>python3.14 -m venv .venv</code></td></tr>
+<tr><td>Create (Linux)</td><td><code>python3 -m venv .venv</code></td></tr>
 <tr><td>Activate (Windows PowerShell)</td><td><code>.\.venv\Scripts\Activate.ps1</code></td></tr>
 <tr><td>Activate (macOS/Linux)</td><td><code>source .venv/bin/activate</code></td></tr>
 </tbody>
 </table>
 </div>
+    <p>If you installed Python&nbsp;3.12 for the installers named above, use <code>py -3.12</code> (Windows) or <code>python3.12</code> (macOS/Linux) instead.</p>
     <p>When active the prompt shows <code>(.venv)</code>.</p>
   </section>
 
@@ -187,7 +188,7 @@ pip install -r requirements.txt</pre>
 
   <section class="card" id="run">
     <h2>5) Run ImageAI</h2>
-<pre id="run-cmd">python app.py</pre>
+<pre id="run-cmd">python main.py</pre>
     <button class="copy-btn" onclick="copyToClipboard('run-cmd')">Copy</button>
     <p>If a module is missing reactivate <code>.venv</code> and reinstall requirements.</p>
   </section>

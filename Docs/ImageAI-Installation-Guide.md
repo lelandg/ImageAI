@@ -53,11 +53,13 @@ ImageAI runs on **Python 3.11 to 3.14**. Use **3.14** for a new install.
 
 To confirm installation, open a terminal or PowerShell window and type:
 
-```bash
-python --version
-```
+| System | Command |
+|---------|---------|
+| **Windows** | `py -3.14 --version` |
+| **macOS** | `python3.14 --version` |
+| **Linux** | `python3 --version` |
 
-It should show **Python 3.14.x** (on Linux, run `python3 --version`; 3.11 or newer is fine).
+It should show **Python 3.14.x** (on Linux, 3.11 or newer is fine).
 
 ---
 
@@ -74,9 +76,13 @@ cd path/to/ImageAI-main
 
 3. Create a virtual environment:
 
-```bash
-python -m venv .venv
-```
+| System | Command |
+|---------|---------|
+| **Windows** | `py -3.14 -m venv .venv` |
+| **macOS** | `python3.14 -m venv .venv` |
+| **Linux** | `python3 -m venv .venv` |
+
+If you installed Python 3.12 for the installers named above, use `py -3.12` (Windows) or `python3.12` (macOS/Linux) instead.
 
 4. Activate it:
 
@@ -107,7 +113,7 @@ If you see errors about permissions, ensure the virtual environment is active (l
 Once installed, start the program:
 
 ```bash
-python app.py
+python main.py
 ```
 
 The main interface will open. From here you can generate images, lyrics‑based prompts, and videos.
