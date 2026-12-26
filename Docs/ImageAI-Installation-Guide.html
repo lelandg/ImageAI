@@ -100,7 +100,7 @@ function copyToClipboard(id){
   <div class="container" style="display:flex;align-items:center;gap:12px;justify-content:space-between">
     <div>
       <span class="badge">🧭 ImageAI Installation Guide</span>
-      <div class="small">Cross‑platform. Non‑technical. Python&nbsp;3.12 recommended.</div>
+      <div class="small">Cross‑platform. Non‑technical. Python&nbsp;3.14 recommended.</div>
     </div>
     <button id="themeToggle" onclick="toggleTheme()">Toggle theme</button>
   </div>
@@ -110,7 +110,7 @@ function copyToClipboard(id){
   <h1>ImageAI Installation Guide (Cross‑Platform, Non‑Technical)</h1>
 
   <section class="card" id="intro">
-    <p>This guide explains how to install and run <strong>ImageAI</strong> on Windows, macOS, or Linux without prior developer experience. It covers download options, Python&nbsp;3.12, virtual environments, running the app, and adding API keys.</p>
+    <p>This guide explains how to install and run <strong>ImageAI</strong> on Windows, macOS, or Linux without prior developer experience. It covers download options, Python&nbsp;3.14, virtual environments, running the app, and adding API keys.</p>
   </section>
 
   <section class="card" id="download">
@@ -138,21 +138,19 @@ cd ImageAI</pre>
   </section>
 
   <section class="card" id="python">
-    <h2>2) Install Python&nbsp;3.12</h2>
-    <div class="alert"><strong>Recommendation:</strong> Use Python&nbsp;3.12. Avoid odd minor versions because key packages often lack prebuilt wheels and may break compatibility during interim cycles.</div>
+    <h2>2) Install Python&nbsp;3.14</h2>
+    <div class="alert"><strong>Recommendation:</strong> Use Python&nbsp;3.14. ImageAI runs on Python&nbsp;3.11 to 3.14. Exception: the in‑app installers for Real‑ESRGAN upscaling, Whisper and MuseTalk use PyTorch&nbsp;2.4.1, which has no build for Python&nbsp;3.13 or 3.14. If you need any of them, install Python&nbsp;3.12 instead.</div>
     <div class="table-wrap">
       <table>
         <thead><tr><th>System</th><th>How to install</th></tr></thead>
         <tbody>
-          <tr><td>Windows</td><td>Download from <a href="https://www.python.org/downloads/" target="_blank" rel="noopener">python.org</a>. Choose <em>Python&nbsp;3.12.x</em>. During setup check <strong>Add Python to PATH</strong>.</td></tr>
-          <tr><td>macOS</td><td>Use python.org or Homebrew: <code>brew install python@3.12</code></td></tr>
-          <tr><td>Linux (Ubuntu/Debian)</td><td><code>sudo apt update && sudo apt install python3.12 python3.12-venv -y</code></td></tr>
+          <tr><td>Windows</td><td>Download from <a href="https://www.python.org/downloads/" target="_blank" rel="noopener">python.org</a>. Choose <em>Python&nbsp;3.14.x</em>. During setup check <strong>Add Python to PATH</strong>.</td></tr>
+          <tr><td>macOS</td><td>Use python.org or Homebrew: <code>brew install python@3.14</code></td></tr>
+          <tr><td>Linux (Ubuntu/Debian)</td><td><code>sudo apt update && sudo apt install python3 python3-venv -y</code>, then check that <code>python3 --version</code> shows 3.11 or newer. Ubuntu 22.04 has 3.10, which is too old: upgrade to Ubuntu 24.04 or newer first.</td></tr>
         </tbody>
       </table>
     </div>
-    <p>Verify:</p>
-<pre id="py-ver">python --version</pre>
-    <button class="copy-btn" onclick="copyToClipboard('py-ver')">Copy</button>
+    <p>Verify: run <code>py -3.14 --version</code> on Windows, <code>python3.14 --version</code> on macOS, or <code>python3 --version</code> on Linux. It should show Python&nbsp;3.14.x (on Linux, 3.11 or newer is fine).</p>
   </section>
 
   <section class="card" id="venv">
@@ -168,12 +166,15 @@ cd ImageAI</pre>
 <table>
 <thead><tr><th>Step</th><th>Command</th></tr></thead>
 <tbody>
-<tr><td>Create</td><td><code>python -m venv .venv</code></td></tr>
+<tr><td>Create (Windows)</td><td><code>py -3.14 -m venv .venv</code></td></tr>
+<tr><td>Create (macOS)</td><td><code>python3.14 -m venv .venv</code></td></tr>
+<tr><td>Create (Linux)</td><td><code>python3 -m venv .venv</code></td></tr>
 <tr><td>Activate (Windows PowerShell)</td><td><code>.\.venv\Scripts\Activate.ps1</code></td></tr>
 <tr><td>Activate (macOS/Linux)</td><td><code>source .venv/bin/activate</code></td></tr>
 </tbody>
 </table>
 </div>
+    <p>If you installed Python&nbsp;3.12 for the installers named above, use <code>py -3.12</code> (Windows) or <code>python3.12</code> (macOS/Linux) instead.</p>
     <p>When active the prompt shows <code>(.venv)</code>.</p>
   </section>
 
@@ -187,7 +188,7 @@ pip install -r requirements.txt</pre>
 
   <section class="card" id="run">
     <h2>5) Run ImageAI</h2>
-<pre id="run-cmd">python app.py</pre>
+<pre id="run-cmd">python main.py</pre>
     <button class="copy-btn" onclick="copyToClipboard('run-cmd')">Copy</button>
     <p>If a module is missing reactivate <code>.venv</code> and reinstall requirements.</p>
   </section>
@@ -223,7 +224,7 @@ pip install -r requirements.txt</pre>
       <table>
         <thead><tr><th>Issue</th><th>Cause</th><th>Fix</th></tr></thead>
         <tbody>
-          <tr><td>“pip not found”</td><td>Python not on PATH</td><td>Reinstall Python 3.12 and check “Add to PATH”.</td></tr>
+          <tr><td>“pip not found”</td><td>Python not on PATH</td><td>Reinstall Python 3.14 and check “Add to PATH”.</td></tr>
           <tr><td>Activate permission denied</td><td>Windows execution policy</td><td>Admin PowerShell: <code>Set-ExecutionPolicy RemoteSigned -Scope CurrentUser</code></td></tr>
           <tr><td>No module named ...</td><td>Venv inactive</td><td>Activate <code>.venv</code> and reinstall requirements.</td></tr>
         </tbody>

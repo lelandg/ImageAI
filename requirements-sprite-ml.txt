@@ -2,7 +2,7 @@
 # Optional ML background-removal backends for the Sprite tab (design §1.7).
 # Install: python -m pip install -r requirements-sprite-ml.txt
 # Or in the app: Sprite tab > Processing > Install ML backends.
-# rembg needs Python >=3.11,<3.14. Models download on first use into
+# rembg is offered on Python 3.11-3.14 (REMBG_PYTHON). Models download on first use into
 # <Models root>/cache/rembg (core/sprite/matting.py). bria-rmbg is
 # non-commercial and is never installed or selected by default.
 mediapipe>=1.2.3,<2  # Tasks API; verified vision models download on first use

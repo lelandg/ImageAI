@@ -179,7 +179,7 @@ prove a model has been downloaded or that inference succeeds.
 
 `ml-install` accepts only the selected Sprite backends. It requires the running
 Python to be a virtual environment and an installed `uv`; rembg additionally
-requires Python 3.11–3.13. It uses the core package specifications and a seven-day
+requires Python 3.11–3.14. It uses the core package specifications and a seven-day
 package-age cutoff, targets that interpreter, and does not update requirements
 files. There is no unrestricted pip fallback. With `dry_run: true`, it returns the
 exact command and package selection without installing anything; set it to `false`

@@ -1,6 +1,6 @@
 # 🧭 ImageAI Installation Guide (Cross‑Platform, Non‑Technical)
 
-This guide walks you through installing and running **ImageAI** on **Windows**, **macOS**, or **Linux** — even if you’ve never used developer tools before. It includes simple options for downloading, installing Python 3.12, setting up a secure environment, and adding your AI provider keys.
+This guide walks you through installing and running **ImageAI** on **Windows**, **macOS**, or **Linux** — even if you’ve never used developer tools before. It includes simple options for downloading, installing Python 3.14, setting up a secure environment, and adding your AI provider keys.
 
 ---
 
@@ -35,29 +35,31 @@ Other GUI options: **Sourcetree**, **GitKraken**, or **VS Code’s Source Co
 
 ---
 
-## 2️⃣  Installing Python 3.12
+## 2️⃣  Installing Python 3.14
 
-ImageAI requires **Python 3.12** (or newer even‑numbered minor releases).
+ImageAI runs on **Python 3.11 to 3.14**. Use **3.14** for a new install.
 
-### Why 3.12?
-- Stable long‑term support.  
-- Compatible with most scientific and AI libraries.  
-- Odd minor versions (3.11, 3.13, etc.) are **interim** releases that may break dependencies or lack binary wheels for key packages.
+### Why 3.14?
+- It gets security updates for longer than 3.11, 3.12 or 3.13.  
+- All of ImageAI’s required packages install on it.  
+- **Exception:** the in‑app installers for Real‑ESRGAN upscaling, Whisper and MuseTalk use PyTorch 2.4.1, which has no build for Python 3.13 or 3.14. If you need any of them, install Python 3.12 instead.
 
 ### How to Install
 | System | Instructions |
 |---------|---------------|
-| **Windows** | Go to [python.org/downloads](https://www.python.org/downloads/). Choose *Python 3.12.x*. During setup, **check “Add Python to PATH.”** |
-| **macOS** | Use the same website or install via Homebrew: `brew install python@3.12` |
-| **Linux (Ubuntu/Debian)** | Run `sudo apt update && sudo apt install python3.12 python3.12-venv -y` |
+| **Windows** | Go to [python.org/downloads](https://www.python.org/downloads/). Choose *Python 3.14.x*. During setup, **check “Add Python to PATH.”** |
+| **macOS** | Use the same website or install via Homebrew: `brew install python@3.14` |
+| **Linux (Ubuntu/Debian)** | Run `sudo apt update && sudo apt install python3 python3-venv -y`, then check that `python3 --version` shows 3.11 or newer. Ubuntu 22.04 has 3.10, which is too old: upgrade to Ubuntu 24.04 or newer first. |
 
 To confirm installation, open a terminal or PowerShell window and type:
 
-```bash
-python --version
-```
+| System | Command |
+|---------|---------|
+| **Windows** | `py -3.14 --version` |
+| **macOS** | `python3.14 --version` |
+| **Linux** | `python3 --version` |
 
-It should show **Python 3.12.x**.
+It should show **Python 3.14.x** (on Linux, 3.11 or newer is fine).
 
 ---
 
@@ -74,9 +76,13 @@ cd path/to/ImageAI-main
 
 3. Create a virtual environment:
 
-```bash
-python -m venv .venv
-```
+| System | Command |
+|---------|---------|
+| **Windows** | `py -3.14 -m venv .venv` |
+| **macOS** | `python3.14 -m venv .venv` |
+| **Linux** | `python3 -m venv .venv` |
+
+If you installed Python 3.12 for the installers named above, use `py -3.12` (Windows) or `python3.12` (macOS/Linux) instead.
 
 4. Activate it:
 
@@ -107,7 +113,7 @@ If you see errors about permissions, ensure the virtual environment is active (l
 Once installed, start the program:
 
 ```bash
-python app.py
+python main.py
 ```
 
 The main interface will open. From here you can generate images, lyrics‑based prompts, and videos.
@@ -143,7 +149,7 @@ You can safely mix providers — ImageAI will route each request to the best ava
 ### Troubleshooting
 | Issue | Likely Cause | Fix |
 |-------|---------------|-----|
-| “pip not found” | Python not added to PATH | Reinstall Python 3.12 and check “Add to PATH.” |
+| “pip not found” | Python not added to PATH | Reinstall Python 3.14 and check “Add to PATH.” |
 | “Permission denied” on activate | Script execution restricted on Windows | Run PowerShell as Administrator, then: `Set-ExecutionPolicy RemoteSigned -Scope CurrentUser` |
 | “No module named ...” | Virtual environment inactive | Reactivate `.venv` and reinstall dependencies. |
 
