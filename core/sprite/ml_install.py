@@ -16,6 +16,7 @@ from core.mediapipe_tasks import MEDIAPIPE_SPEC
 REMBG_SPEC = "rembg[cpu]>=2.0.88"                # <2.0.86 pins Pillow<13 (39 advisories); matches requirements-sprite-ml.txt
 REMBG_PYTHON = ((3, 11), (3, 15))                # inclusive floor, exclusive ceiling (newest tested + 1)
 # "3.11-3.14", for messages. Derived, so no message can disagree with the gate.
+# Assumes a 3.x ceiling: (4, 0) would need a different last-version rule.
 REMBG_PYTHON_RANGE = "{}.{}-{}.{}".format(*REMBG_PYTHON[0], REMBG_PYTHON[1][0], REMBG_PYTHON[1][1] - 1)
 # Transitive security floors, repeated from requirements-security.txt because
 # osv-scanner checks requirements-sprite-ml.txt on its own and ignores -c files.

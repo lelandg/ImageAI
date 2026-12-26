@@ -49,7 +49,7 @@ ImageAI runs on **Python 3.11 to 3.14**. Use **3.14** for a new install.
 |---------|---------------|
 | **Windows** | Go to [python.org/downloads](https://www.python.org/downloads/). Choose *Python 3.14.x*. During setup, **check “Add Python to PATH.”** |
 | **macOS** | Use the same website or install via Homebrew: `brew install python@3.14` |
-| **Linux (Ubuntu/Debian)** | Run `sudo apt update && sudo apt install python3 python3-venv -y`, then check that `python3 --version` shows 3.11 or newer |
+| **Linux (Ubuntu/Debian)** | Run `sudo apt update && sudo apt install python3 python3-venv -y`, then check that `python3 --version` shows 3.11 or newer. Ubuntu 22.04 has 3.10, which is too old: upgrade to Ubuntu 24.04 or newer first. |
 
 To confirm installation, open a terminal or PowerShell window and type:
 
