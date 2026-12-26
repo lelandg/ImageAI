@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.52.0] - 2026-12-26
+
+- ImageAI now supports Python 3.14, including `rembg` background removal in the Sprite tab.
+- The installation guide recommends Python 3.14, says which optional installers still need Python 3.12, and gives working setup and start commands for each system.
+
+AI-Model: claude-opus-5-6
+
 ## [0.51.3] - 2026-12-22
 
 - Gemini Omni video works again: it now uses Omni 1.2 Flash instead of a preview model Google has shut down.
