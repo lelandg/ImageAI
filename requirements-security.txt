@@ -17,12 +17,12 @@ pyasn1>=0.6.5
 pygments>=2.21.0  # Transitive via transformers > typer > rich; CVE-2026-4539 (AdlLexer ReDoS)
 pyjwt>=2.15.1
 python-dotenv>=1.2.4
-python-multipart>=0.0.34
+python-multipart>=0.0.36
 requests>=2.34.2
 setuptools>=84.2.1
 tqdm>=4.70.1  # Transitive via nltk; 4.66.3 clears GHSA-g7vv-2v7x-gj9p + 3 more
-urllib3>=2.8.0
-virtualenv>=21.15.14,<22  # 21.14.9 is still affected; 21.14.13 clears GHSA-cx6f-vjhg-g3cc too.
+urllib3>=2.8.1
+virtualenv>=21.16.0,<22  # Lowest release that fixes GHSA-q8x5-5vj8-hpr9 and GHSA-6c98-5j4p-f69x.
 # The <22 bound is not about the advisory: unbounded, virtualenv is the one
 # floor here whose dependency tree makes osv-scanner's transitive resolver
 # abort with "resolution aborted after too many iterations" on this file.

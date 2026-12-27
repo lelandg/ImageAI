@@ -14,7 +14,7 @@ PySide6
 openai>=2.54.0  # chameleon_llm needs client.responses and the verbosity kwarg (minimum not verified)
 requests>=2.34.2  # For Stability AI REST API
 # Repeat these security floors here because Snyk SCM ignores constraint files.
-urllib3>=2.8.0
+urllib3>=2.8.1
 multidict>=6.9.1
 filelock>=4.3.2
 certifi>=2026.11.20
