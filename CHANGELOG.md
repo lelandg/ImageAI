@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.52.1] - 2026-12-27
+
+- Security updates for the HTTP, form-upload and virtual environment libraries.
+
+Dependency manifests only, so no council review (local review in a comment). gitleaks ran in the pre-commit hook.
+
+AI-Model: claude-opus-5-6
+
 ## [0.52.0] - 2026-12-26
 
 - ImageAI now supports Python 3.14, including `rembg` background removal in the Sprite tab.
