@@ -293,28 +293,47 @@ class OpenAIProvider(ImageProvider):
         import logging
         logger = logging.getLogger(__name__)
 
-        # Streaming path (gpt-image-2 only). Routes through Responses API and
-        # invokes the on_partial callback for each partial frame. Falls back
-        # to sync if the SDK lacks Responses-API streaming support.
+        # Prepare the same upload files before either streaming or synchronous dispatch.
+        prepared_images = []
+        if model in ("gpt-image-2", "gpt-image-1", "gpt-image-1.5", "gpt-image-1-mini"):
+            references = kwargs.get("reference_images")
+            if not references and kwargs.get("reference_image"):
+                references = [kwargs["reference_image"]]
+            for index, reference in enumerate((references or [])[:10]):
+                if isinstance(reference, (str, Path)):
+                    reference = Path(reference).read_bytes()
+                if not isinstance(reference, bytes) or not reference:
+                    raise ValueError("Expected non-empty reference image bytes or a file path.")
+                upload = BytesIO(reference)
+                upload.name = f"reference_{index}.png" if kwargs.get("reference_images") else "reference.png"
+                prepared_images.append(upload)
+        use_edit_api = bool(prepared_images)
+
+        # Choose edit vs. generation before sending any streaming request.
         if kwargs.get("stream") and caps["supports_streaming"]:
             partial_count = max(0, min(int(kwargs.get("partial_images", 0)), 3))
             on_partial = kwargs.get("on_partial")
             if partial_count > 0 and callable(on_partial):
-                streamed = self._generate_streaming(
-                    model=model,
-                    prompt=prompt,
-                    size=size,
-                    quality=quality,
-                    n=int(kwargs.get("num_images", n) or 1),
-                    partial_images=partial_count,
-                    on_partial=on_partial,
-                    output_format=kwargs.get("output_format", "png"),
-                    moderation=kwargs.get("moderation", "auto"),
-                )
+                try:
+                    streamed = self._generate_streaming(
+                        client=client,
+                        prepared_images=prepared_images,
+                        model=model,
+                        prompt=prompt,
+                        size=size,
+                        quality=quality,
+                        n=int(kwargs.get("num_images", n) or 1),
+                        partial_images=partial_count,
+                        on_partial=on_partial,
+                        output_format=kwargs.get("output_format", "png"),
+                        output_compression=kwargs.get("output_compression", kwargs.get("compression", 100)),
+                        moderation=kwargs.get("moderation", "auto"),
+                    )
+                except Exception as exc:
+                    logger.error("Image streaming failed (%s). No synchronous retry.", type(exc).__name__)
+                    raise
                 if streamed is not None:
                     return [], streamed
-                # else: SDK doesn't support Responses streaming — fall through to sync
-                logger.warning("Responses-API streaming unavailable; falling back to sync generation")
 
         texts: List[str] = []
         images: List[bytes] = []
@@ -429,49 +448,6 @@ class OpenAIProvider(ImageProvider):
             response_format = 'b64_json'
         elif response_format == 'url':
             response_format = 'url'
-
-        # Handle reference images (GPT Image models only - uses images.edit())
-        reference_image = kwargs.get('reference_image')  # Single image (bytes or path)
-        reference_images = kwargs.get('reference_images')  # Multiple images (list of bytes)
-        use_edit_api = False
-        prepared_images = []
-
-        # GPT Image models support reference images via images.edit()
-        if model in ["gpt-image-2", "gpt-image-1", "gpt-image-1.5", "gpt-image-1-mini"] and (reference_image or reference_images):
-            use_edit_api = True
-
-            # Prepare reference images as file-like objects
-            if reference_images:
-                # Multiple reference images (up to 10)
-                for i, ref_bytes in enumerate(reference_images[:10]):  # Max 10 images
-                    if isinstance(ref_bytes, bytes):
-                        img_file = BytesIO(ref_bytes)
-                        img_file.name = f"reference_{i}.png"
-                        prepared_images.append(img_file)
-                    elif isinstance(ref_bytes, (str, Path)):
-                        # Load from path
-                        ref_path = Path(ref_bytes)
-                        if ref_path.exists():
-                            with open(ref_path, 'rb') as f:
-                                img_file = BytesIO(f.read())
-                                img_file.name = f"reference_{i}.png"
-                                prepared_images.append(img_file)
-            elif reference_image:
-                # Single reference image
-                if isinstance(reference_image, bytes):
-                    img_file = BytesIO(reference_image)
-                    img_file.name = "reference.png"
-                    prepared_images.append(img_file)
-                elif isinstance(reference_image, (str, Path)):
-                    ref_path = Path(reference_image)
-                    if ref_path.exists():
-                        with open(ref_path, 'rb') as f:
-                            img_file = BytesIO(f.read())
-                            img_file.name = "reference.png"
-                            prepared_images.append(img_file)
-
-            if not prepared_images:
-                use_edit_api = False  # Fall back to generate if no valid images
 
         try:
             # Build generation parameters based on model
@@ -621,7 +597,7 @@ class OpenAIProvider(ImageProvider):
                 logger.info("=" * 60)
 
             # Generate or edit images (edit when reference images provided)
-            if use_edit_api and prepared_images:
+            if use_edit_api:
                 # Use images.edit() for reference image support
                 logger.info(f"Using images.edit() with {len(prepared_images)} reference image(s)")
 
@@ -1007,6 +983,8 @@ class OpenAIProvider(ImageProvider):
 
     def _generate_streaming(
         self,
+        client,
+        prepared_images: List[BytesIO],
         model: str,
         prompt: str,
         size: str,
@@ -1016,20 +994,23 @@ class OpenAIProvider(ImageProvider):
         on_partial,
         output_format: str = "png",
         moderation: str = "auto",
+        output_compression: Optional[int] = None,
     ) -> Optional[List[bytes]]:
-        """Stream image generation via the Responses API.
+        """Return None only when the SDK cannot start a stream."""
+        from inspect import Parameter, signature
 
-        Invokes ``on_partial(index: int, png_bytes: bytes)`` for each partial
-        frame as it arrives. Returns the final image bytes list, or None if
-        the installed openai SDK does not expose a streaming Responses API.
-        """
-        import logging
-        logger = logging.getLogger(__name__)
+        endpoint = client.images.edit if prepared_images else client.images.generate
+        try:
+            parameters = signature(endpoint).parameters
+        except (TypeError, ValueError):
+            logger.info("Cannot inspect Images SDK, using the synchronous endpoint")
+            return None
+        if not {"stream", "partial_images"}.issubset(parameters) and not any(
+            param.kind == Parameter.VAR_KEYWORD for param in parameters.values()
+        ):
+            logger.info("Images SDK lacks streaming support, using the synchronous endpoint")
+            return None
 
-        # GPT image models stream partials directly on the Images API
-        # (client.images.generate(..., stream=True, partial_images=N)). The image
-        # model id (e.g. gpt-image-2) is valid here — it is NOT a Responses-API
-        # model, so it must never be passed as responses.stream(model=...).
         caps = _caps_for(model)
         params: Dict[str, Any] = {
             "model": model,
@@ -1046,46 +1027,41 @@ class OpenAIProvider(ImageProvider):
         if caps.get("supports_moderation") and moderation in {"auto", "low"}:
             params["moderation"] = moderation
 
-        partials_seen = 0
-        final_b64s: List[str] = []
+        if prepared_images:
+            if params.get("output_format") in {"jpeg", "webp"}:
+                if isinstance(output_compression, (int, float)) and 0 <= output_compression <= 100:
+                    params["output_compression"] = int(output_compression)
+            params["image"] = prepared_images[0] if len(prepared_images) == 1 else prepared_images
 
-        client = self._ensure_client()
+        logger.info("Streaming images.%s with %d reference image(s)",
+                    "edit" if prepared_images else "generate", len(prepared_images))
+        # A broken stream may already have incurred a charge. Never replay it as a sync request.
+        partials_seen = 0
+        images = []
+        stream = endpoint(**params)
         try:
-            stream = client.images.generate(**params)
             for event in stream:
                 etype = getattr(event, "type", "")
-                if etype == "image_generation.partial_image":
-                    b64 = getattr(event, "b64_json", None)
-                    if b64:
-                        idx = getattr(event, "partial_image_index", partials_seen)
-                        try:
-                            on_partial(int(idx), b64decode(b64))
-                        except Exception as cb_err:  # noqa: BLE001
-                            logger.warning(f"on_partial callback raised: {cb_err}")
-                        partials_seen += 1
-                elif etype == "image_generation.completed":
-                    b64 = getattr(event, "b64_json", None)
-                    if b64:
-                        final_b64s.append(b64)
-        except TypeError as e:
-            # Installed SDK predates streaming params on images.generate.
-            logger.warning(f"images.generate streaming unsupported by SDK ({e}); falling back to sync")
-            return None
-        except Exception as e:  # noqa: BLE001 — degrade to the working sync path, never hard-fail
-            logger.warning(
-                f"Streaming generation failed ({type(e).__name__}: {e}); falling back to sync"
-            )
-            return None
+                b64 = getattr(event, "b64_json", None)
+                if not b64:
+                    continue
+                if etype in ("image_generation.partial_image", "image_edit.partial_image"):
+                    idx = getattr(event, "partial_image_index", partials_seen)
+                    try:
+                        on_partial(int(idx), b64decode(b64))
+                    except Exception as cb_err:
+                        logger.warning(f"on_partial callback raised: {cb_err}")
+                    partials_seen += 1
+                elif etype in ("image_generation.completed", "image_edit.completed"):
+                    images.append(b64decode(b64))
+        finally:
+            close = getattr(stream, "close", None)
+            if callable(close):
+                close()
 
-        if not final_b64s:
-            return None
-        out: List[bytes] = []
-        for b64 in final_b64s[:n]:
-            try:
-                out.append(b64decode(b64))
-            except (ValueError, TypeError):
-                pass
-        return out or None
+        if not images:
+            raise RuntimeError("Image stream ended without a completed image. Check the request before retrying.")
+        return images[:n]
 
     def _create_alpha_mask(
         self,

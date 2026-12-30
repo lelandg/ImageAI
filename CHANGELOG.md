@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- OpenAI edits with live previews now use the supplied reference images and
+  preserve JPEG and WebP compression settings. A missing reference stops the
+  request. Interrupted previews no longer start another generation automatically.
+
 ## [0.52.1] - 2026-12-27
 
 - Security updates for the HTTP, form-upload and virtual environment libraries.
