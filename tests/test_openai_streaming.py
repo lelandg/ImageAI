@@ -99,3 +99,40 @@ def test_empty_stream_does_not_start_a_second_generation(provider):
     with pytest.raises(RuntimeError, match="without a completed image"):
         stream(instance, Mock())
     images.generate.assert_called_once()
+
+
+@pytest.mark.parametrize("fmt,options,expected", [
+    ("webp", {"compression": 0}, 0),
+    ("jpeg", {"compression": 45, "output_compression": 68}, 68),
+    ("webp", {}, 100),
+    ("png", {"output_compression": 50}, None),
+    ("jpeg", {"output_compression": 101}, None),
+])
+def test_stream_edit_compression(provider, fmt, options, expected):
+    instance, images = provider
+    images.edit.return_value = [
+        SimpleNamespace(type="image_edit.completed", b64_json=b64encode(b"edited")),
+    ]
+    stream(instance, Mock(), reference_image=b"ref", output_format=fmt, **options)
+    params = images.edit.call_args.kwargs
+    assert params["output_format"] == fmt
+    assert params.get("output_compression") == expected
+
+
+def test_uninspectable_edit_uses_sync_before_dispatch(provider, monkeypatch):
+    instance, images = provider
+    monkeypatch.setattr("inspect.signature", Mock(side_effect=ValueError("unknown signature")))
+    images.edit.return_value = SimpleNamespace(data=[SimpleNamespace(b64_json=b64encode(b"edited"))])
+    assert stream(instance, Mock(), reference_image=b"ref") == ([], [b"edited"])
+    images.edit.assert_called_once()
+    assert "stream" not in images.edit.call_args.kwargs
+
+
+def test_rejected_stream_is_logged_without_repeating_edit(provider, caplog):
+    instance, images = provider
+    images.edit.side_effect = RuntimeError("rejected")
+    with pytest.raises(RuntimeError, match="rejected"):
+        stream(instance, Mock(), reference_image=b"ref")
+    images.edit.assert_called_once()
+    images.generate.assert_not_called()
+    assert "Image streaming failed" in caplog.text

@@ -314,19 +314,24 @@ class OpenAIProvider(ImageProvider):
             partial_count = max(0, min(int(kwargs.get("partial_images", 0)), 3))
             on_partial = kwargs.get("on_partial")
             if partial_count > 0 and callable(on_partial):
-                streamed = self._generate_streaming(
-                    client=client,
-                    prepared_images=prepared_images,
-                    model=model,
-                    prompt=prompt,
-                    size=size,
-                    quality=quality,
-                    n=int(kwargs.get("num_images", n) or 1),
-                    partial_images=partial_count,
-                    on_partial=on_partial,
-                    output_format=kwargs.get("output_format", "png"),
-                    moderation=kwargs.get("moderation", "auto"),
-                )
+                try:
+                    streamed = self._generate_streaming(
+                        client=client,
+                        prepared_images=prepared_images,
+                        model=model,
+                        prompt=prompt,
+                        size=size,
+                        quality=quality,
+                        n=int(kwargs.get("num_images", n) or 1),
+                        partial_images=partial_count,
+                        on_partial=on_partial,
+                        output_format=kwargs.get("output_format", "png"),
+                        output_compression=kwargs.get("output_compression", kwargs.get("compression", 100)),
+                        moderation=kwargs.get("moderation", "auto"),
+                    )
+                except Exception as exc:
+                    logger.error("Image streaming failed (%s). No synchronous retry.", type(exc).__name__)
+                    raise
                 if streamed is not None:
                     return [], streamed
 
@@ -989,12 +994,17 @@ class OpenAIProvider(ImageProvider):
         on_partial,
         output_format: str = "png",
         moderation: str = "auto",
+        output_compression: Optional[int] = None,
     ) -> Optional[List[bytes]]:
         """Return None only when the SDK cannot start a stream."""
         from inspect import Parameter, signature
 
         endpoint = client.images.edit if prepared_images else client.images.generate
-        parameters = signature(endpoint).parameters
+        try:
+            parameters = signature(endpoint).parameters
+        except (TypeError, ValueError):
+            logger.info("Cannot inspect Images SDK, using the synchronous endpoint")
+            return None
         if not {"stream", "partial_images"}.issubset(parameters) and not any(
             param.kind == Parameter.VAR_KEYWORD for param in parameters.values()
         ):
@@ -1018,6 +1028,9 @@ class OpenAIProvider(ImageProvider):
             params["moderation"] = moderation
 
         if prepared_images:
+            if params.get("output_format") in {"jpeg", "webp"}:
+                if isinstance(output_compression, (int, float)) and 0 <= output_compression <= 100:
+                    params["output_compression"] = int(output_compression)
             params["image"] = prepared_images[0] if len(prepared_images) == 1 else prepared_images
 
         logger.info("Streaming images.%s with %d reference image(s)",
