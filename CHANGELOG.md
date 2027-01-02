@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.52.2] - 2027-01-02
+
+- Security update for the Pillow image library.
+
+Council review: astra and neon on 636cb10. astra clean; neon noted that no regression test failed on 13.0.0, fixed in b695c07. gitleaks passed. osv-scanner with no exceptions: no issues found.
+
+AI-Model: claude-opus-5-6
+
 ## [0.52.1] - 2026-12-27
 
 - Security updates for the HTTP, form-upload and virtual environment libraries.
