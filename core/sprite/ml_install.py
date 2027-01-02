@@ -19,8 +19,9 @@ REMBG_PYTHON = ((3, 11), (3, 15))                # inclusive floor, exclusive ce
 # Assumes a 3.x ceiling: (4, 0) would need a different last-version rule.
 REMBG_PYTHON_RANGE = "{}.{}-{}.{}".format(*REMBG_PYTHON[0], REMBG_PYTHON[1][0], REMBG_PYTHON[1][1] - 1)
 # Transitive security floors, repeated from requirements-security.txt because
-# osv-scanner checks requirements-sprite-ml.txt on its own and ignores -c files.
-SECURITY_FLOOR_SPECS = ("certifi>=2026.11.20", "idna>=3.20")
+# osv-scanner checks requirements-sprite-ml.txt on its own and ignores -c files,
+# and the in-app installer passes these specs straight to pip.
+SECURITY_FLOOR_SPECS = ("certifi>=2026.11.20", "idna>=3.20", "pillow>=13.1.0")
 
 
 def python_supports_rembg() -> bool:

@@ -8,7 +8,11 @@ This file covers every scanner exception, `osv-scanner` as well as Snyk. A polic
 
 ## December 22, 2026: Pillow ImageMath (osv-scanner), cleared 2027-01-02
 
-**Cleared.** The Pillow floor is now `>=13.1.0` and the ignore is deleted. The rest of this section is the record from when it was in force.
+**Cleared.** The Pillow floor is now `>=13.1.0` and the ignore is deleted. 13.1.0 (2027-01-02) fixes 68 advisories, 1 critical and 6 high, and is published from `python-pillow/Pillow` (`wheels.yml`, environment `release-pypi`) with a PyPI attestation. The floor is also in `requirements-sprite-ml.txt` and `SECURITY_FLOOR_SPECS`, so the in-app **Install ML backends** action upgrades an older Pillow.
+
+**To add an exception later:** name one advisory, set `ignoreUntil` about 30 days out, and put the evidence in this file.
+
+The rest of this section is the record from when this one was in force.
 
 | Field | Value |
 | --- | --- |
