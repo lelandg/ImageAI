@@ -21,6 +21,12 @@ CASES = {
         "from PIL import Image, ImageFilter\n"
         "Image.new('L', (8, 8)).crop((3, 0, 3, 8)).filter(ImageFilter.MedianFilter(3))\n"
     ),
+    # GHSA-rr9w-vmjp-9cg9 (fixed in 13.1.0): INT32_MIN / -1 in ImageMath.
+    "imagemath-int-min-division": (
+        "from PIL import Image, ImageMath\n"
+        "im = Image.new('I', (1, 1), -2147483648)\n"
+        "ImageMath.lambda_eval(lambda args: args['a'] / -1, a=im)\n"
+    ),
 }
 
 HARNESS = "try:\n{body}except ValueError:\n    pass\nprint('survived')\n"
