@@ -5,7 +5,7 @@
 -c requirements-security.txt
 
 protobuf>=5.29.6,<6  # Patched recursion limit; modern MediaPipe Tasks has no protobuf<5 pin
-pillow>=13.0.0  # 39 advisories fixed only in 13.0.0, e.g. GHSA-8g5g-8vmr-9782 (JPEG heap overflow)
+pillow>=13.1.0  # 50 advisories fixed only in 13.1.0, e.g. GHSA-4m52-9h75-r3vm (crash on a crafted TIFF)
 numpy>=1.26.4  # Explicit safe floor for MIDI and image processing dependencies
 packaging>=26.4  # Runtime version/specifier validation for optional ML backends
 google-genai>=2.34.0  # 2.9.0+: GeminiNextGen Interactions API w/ output_video (Gemini Omni video). NBP image_size (1K/2K/4K) still supported.
