@@ -11,3 +11,4 @@ rembg[cpu]>=2.0.88  # 2.0.86+ allows Pillow 13; older rembg pins vulnerable Pill
 # this file on its own and ignores -c constraints (mirrors SECURITY_FLOOR_SPECS).
 certifi>=2026.11.20  # GHSA-6q48-6c7w-9gw2: drops the compromised emSign ECC G3 root
 idna>=3.20
+pillow>=13.1.0  # 68 advisories fixed only in 13.1.0

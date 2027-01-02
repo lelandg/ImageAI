@@ -1,12 +1,18 @@
 # Snyk applicability exceptions
 
-Reviewed: 2026-12-22. No Snyk exceptions are currently approved, and `.snyk` carries no ignores. One `osv-scanner` exception is in force, for Pillow, until 2027-01-21 (next section).
+Reviewed: 2027-01-02. No Snyk or `osv-scanner` exception is in force, and `.snyk` carries no ignores. The `osv-scanner` exception for Pillow was deleted on 2027-01-02, when Pillow 13.1.0 shipped the fix (next section).
 
 The six exceptions that covered the proxy advisories of the former LLM wrapper library were removed on 2026-11-18, together with the dependency itself: ImageAI now reaches the provider SDKs through its own `core/chameleon_llm` package, and the old library is no longer installed. Earlier sections below are kept as a record of past reviews.
 
 This file covers every scanner exception, `osv-scanner` as well as Snyk. A policy-filtered passing scan is not a zero-advisory raw scan. Retain an unfiltered scan when reviewing applicability: `snyk test --ignore-policy` for Snyk, or `osv-scanner scan source --config <empty file>` for `osv-scanner`. Package vulnerability presence and application exploitability are distinct claims.
 
-## December 22, 2026: Pillow ImageMath (osv-scanner)
+## December 22, 2026: Pillow ImageMath (osv-scanner), cleared 2027-01-02
+
+**Cleared.** The Pillow floor is now `>=13.1.0` and the ignore is deleted. 13.1.0 (2027-01-02) fixes 68 advisories, 1 critical and 6 high, and is published from `python-pillow/Pillow` (`wheels.yml`, environment `release-pypi`) with a PyPI attestation. The floor is also in `requirements-sprite-ml.txt` and `SECURITY_FLOOR_SPECS`, so the in-app **Install ML backends** action upgrades an older Pillow.
+
+**To add an exception later:** name one advisory, set `ignoreUntil` about 30 days out, and put the evidence in this file.
+
+The rest of this section is the record from when this one was in force.
 
 | Field | Value |
 | --- | --- |

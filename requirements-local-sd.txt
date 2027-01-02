@@ -19,7 +19,7 @@ certifi>=2026.11.20
 httpcore2>=2.16.2  # Transitive via huggingface-hub/httpx2; PYSEC-2026-3844
 httpx2>=2.16.2  # Transitive via huggingface-hub; 2.12.0 clears GHSA-8xx6-hgc6-gc2m et al.
 idna>=3.20
-pillow>=13.0.0
+pillow>=13.1.0
 pygments>=2.21.0  # Transitive via transformers > typer > rich; CVE-2026-4539
 requests>=2.34.2
 
